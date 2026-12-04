@@ -28,5 +28,5 @@ jobs:
     - name: Upload APK
       uses: actions/uploadartifact@v4
       with:
-            name: debug-apk
-            path: android/app/build/outputs/apk/debug/
+          name: debug-apk
+          path: android/app/build/outputs/apk/debug/
