@@ -27,6 +27,6 @@ jobs:
       working-directory: ./android
     - name: Upload APK
       uses: actions/uploadartifact@v4
-          with:
+      with:
             name: debug-apk
             path: android/app/build/outputs/apk/debug/
