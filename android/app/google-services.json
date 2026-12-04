@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "726777183728",
+    "project_id": "tower-defense-game-e7dd9",
+    "storage_bucket": "tower-defense-game-e7dd9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:726777183728:android:b2c62186e5cfee23c7f135",
+        "android_client_info": {
+          "package_name": "com.osama.towerdefense"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHyY9Trf5ICheeb5Ya16CW_YlD3As93L4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

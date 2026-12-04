@@ -1,0 +1,10 @@
+[
+    {
+        "merged": "com.osama.towerdefense.app-release-5:/xml_file_paths.xml.flat",
+        "source": "com.osama.towerdefense.app-main-6:/xml/file_paths.xml"
+    },
+    {
+        "merged": "com.osama.towerdefense.app-release-5:/xml_config.xml.flat",
+        "source": "com.osama.towerdefense.app-main-6:/xml/config.xml"
+    }
+]

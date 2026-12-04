@@ -1,0 +1,101 @@
+apply plugin: 'com.android.application'
+apply plugin: 'com.google.gms.google-services'
+
+// Termux AAPT2 override detection
+// In Termux, using the system-installed 'aapt2' package prevents ProtoLogNative JNI registration errors
+def termuxAapt2 = new File("/data/data/com.termux/files/usr/bin/aapt2")
+if (termuxAapt2.exists()) {
+    project.ext['android.aapt2.override'] = termuxAapt2.absolutePath
+}
+
+android {
+    namespace "com.osama.towerdefense"
+    compileSdkVersion rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        applicationId "com.osama.towerdefense"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Disable persistent cruncher daemon in Termux
+             cruncherEnabled = false
+             ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
+        }
+    }
+
+    buildTypes {
+        release {
+            // Disabled in Termux to avoid R8 crashes on internal Android classes
+            minifyEnabled false
+            shrinkResources false
+            // Use debug signing by default so `./gradlew assembleRelease` compiles immediately without keystore prompt
+            signingConfig signingConfigs.debug
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            debuggable true
+        }
+    }
+
+    packagingOptions {
+        resources {
+            excludes += [
+                'META-INF/DEPENDENCIES',
+                'META-INF/LICENSE',
+                'META-INF/LICENSE.txt',
+                'META-INF/license.txt',
+                'META-INF/NOTICE',
+                'META-INF/NOTICE.txt',
+                'META-INF/notice.txt',
+                'META-INF/ASL2.0',
+                'META-INF/*.kotlin_module'
+            ]
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation project(':capacitor-android')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation "androidx.core:core:$androidxCoreVersion"
+    implementation "androidx.activity:activity:$androidxActivityVersion"
+    implementation "androidx.fragment:fragment:$androidxFragmentVersion"
+    
+    // Google Mobile Ads (AdMob)
+    implementation 'com.google.android.gms:play-services-ads:23.0.0'
+}
+
+apply from: 'capacitor.build.gradle'
+
+// Enforce Java 17 bytecode targets even if capacitor.build.gradle sets VERSION_21
+// Prevents Android D8/R8 major version 65 mismatch and bypasses JdkImageTransform
+afterEvaluate {
+    android {
+        compileOptions {
+            sourceCompatibility JavaVersion.VERSION_17
+            targetCompatibility JavaVersion.VERSION_17
+        }
+    }
+}
+
+// In-process compiler configuration to prevent forking external /bin/javac which crashes in Termux
+tasks.withType(JavaCompile).configureEach {
+    options.fork = false
+    options.encoding = 'UTF-8'
+}
