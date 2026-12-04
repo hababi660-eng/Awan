@@ -26,7 +26,7 @@ jobs:
       run: ./gradlew assembleDebug
       working-directory: ./android
     - name: Upload APK
-          uses: actions/uploadartifact@v4
+      uses: actions/uploadartifact@v4
           with:
             name: debug-apk
             path: android/app/build/outputs/apk/debug/
