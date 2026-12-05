@@ -178,7 +178,7 @@ export const HUD: React.FC<HUDProps> = ({
   ];
 
   return (
-    <div className="pointer-events-none absolute inset-0 flex flex-row flex-wrap justify-between p-1.5 sm:p-2.5 select-none overflow-hidden">
+    <div className="pointer-events-none absolute inset-0 flex flex-col flex-wrap justify-between p-1.5 sm:p-2.5 select-none overflow-hidden">
       {/* Top Tactical Command Strip */}
       <div className="flex flex-row flex-wrap gap-1.5 max-w-full">
         <div className="flex items-center justify-between gap-1 sm:gap-2 flex-wrap">
