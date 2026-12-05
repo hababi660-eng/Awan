@@ -178,7 +178,7 @@ export const HUD: React.FC<HUDProps> = ({
   ];
 
   return (
-    <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-1.5 sm:p-2.5 select-none overflow-hidden">
+    <div className="pointer-events-none absolute inset-0 flex flex-col flex-wrap justify-between p-1.5 sm:p-2.5 select-none overflow-hidden">
       {/* Top Tactical Command Strip */}
       <div className="flex flex-col gap-1.5 max-w-full">
         <div className="flex items-center justify-between gap-1 sm:gap-2 flex-wrap">
@@ -400,6 +400,23 @@ export const HUD: React.FC<HUDProps> = ({
             >
               <Pause className="w-3.5 h-3.5 text-slate-300" />
             </button>
+            {/* Home / Back button */}
+            <button
+              onClick={() => {
+                  if (typeof onGoHome === 'function') {
+                        onGoHome();
+                            } else if (typeof onBack === 'function') {
+                                  onBack();
+                                      } else {
+                                            window.location.reload();
+                                                }
+                                                  }}
+                                                    className="p-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-white"
+                                                      title="Home"
+                                                      >
+                                                        Home
+                                                        </button>
+                                                        
           </div>
         </div>
 
