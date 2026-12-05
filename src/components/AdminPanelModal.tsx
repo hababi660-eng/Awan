@@ -248,7 +248,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         )}
 
         {/* PIN Security Gate */}
-        {isAuthenticated && user?.role === 'admin' && 
+        {(!isAuthenticated && user?.role === 'admin') && (
           <div className="py-12 px-4 flex flex-col items-center justify-center text-center max-w-sm mx-auto">
             <div className="w-16 h-16 rounded-2xl bg-amber-950/80 border border-amber-500/50 flex items-center justify-center text-amber-400 mb-4 shadow-lg shadow-amber-500/20">
               <Lock className="w-8 h-8" />
