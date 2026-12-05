@@ -1302,7 +1302,7 @@ export default function App() {
       )}
 
       {/* 21. Master Administrative Control Console Modal */}
-      {isAdminOpen && (
+      ​{isAdminOpen && currentProfile?.role === 'admin' && (
         <AdminPanelModal
           adminConfig={progress.adminConfig || DEFAULT_ADMIN_CONFIG}
           adMobConfig={progress.adMobConfig || DEFAULT_ADMOB_CONFIG}
