@@ -400,6 +400,23 @@ export const HUD: React.FC<HUDProps> = ({
             >
               <Pause className="w-3.5 h-3.5 text-slate-300" />
             </button>
+            {/* Home / Back button */}
+<button
+  onClick={() => {
+    if (typeof onGoHome === 'function') {
+      onGoHome();
+    } else if (typeof onBack === 'function') {
+      onBack();
+    } else {
+      window.location.reload();
+    }
+  }}
+  className="p-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-white"
+  title="Home"
+>
+  Home
+</button>
+
           </div>
         </div>
 
