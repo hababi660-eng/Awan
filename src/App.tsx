@@ -1305,7 +1305,7 @@ export default function App() {
       ​{isAdminOpen && currentProfile?.role === 'admin' && (
         <AdminPanelModal
           adminConfig={progress.adminConfig || DEFAULT_ADMIN_CONFIG}
-          adMobConfig={progress.adMobConfig || DEFAULT_ADMOB_CONFIG}
+         adMobConfig={currentProfile?.role === 'admin' ? progress.adMobConfig : DEFAULT_ADMOB_CONFIG}
           payoutRequests={progress.wallet?.payoutRequests || []}
           supportTickets={progress.supportTickets || []}
           activityLogs={progress.activityLogs || []}
