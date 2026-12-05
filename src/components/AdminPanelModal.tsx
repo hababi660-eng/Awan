@@ -253,7 +253,6 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
             <div className="w-16 h-16 rounded-2xl bg-amber-950/80 border border-amber-500/50 flex items-center justify-center text-amber-400 mb-4 shadow-lg shadow-amber-500/20">
               <Lock className="w-8 h-8" />
             </div>
-            )}
 
             <h3 className="font-heading text-2xl font-bold text-white uppercase">
               RESTRICTED ADMIN ACCESS
