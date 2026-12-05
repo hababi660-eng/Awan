@@ -175,6 +175,15 @@ export const FirebaseAuthModal: React.FC<FirebaseAuthModalProps> = ({
         connectedProviders: {},
         lastSyncedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
+      setCurrentProfile({
+  id: 'usr_guest',
+  callsign: 'Commander',
+  avatar: 'shield',
+  title: 'Vanguard Commander',
+  connectedProviders: [],
+  lastSyncedAt: 'Just now',
+  cloudSyncedEnabled: false,
+});
       onUpdateProgress({
         ...progress,
         profile: updatedProfile,

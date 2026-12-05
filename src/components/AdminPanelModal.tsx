@@ -287,7 +287,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
               </button>
             </form>
           </div>
-        ) : (
+        )  (
           /* Authenticated Administrative Workspace */
           <div className="flex flex-col gap-3.5 flex-1 overflow-hidden">
             {/* Quick Metrics Strip */}
