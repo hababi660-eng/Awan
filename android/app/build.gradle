@@ -10,7 +10,7 @@ if (termuxAapt2.exists()) {
 
 android {
     namespace "com.osama.towerdefense"
-    compileSdkVersion 34
+    compileSdkVersion 35
 
     defaultConfig {
         applicationId "com.osama.towerdefense"
