@@ -20,9 +20,9 @@ android {
         versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
-             // Disable persistent cruncher daemon in Termux
-             cruncherEnabled = false
-             ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
+            // Disable persistent cruncher daemon in Termux
+            cruncherEnabled = false
+            ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
         }
     }
 
@@ -76,7 +76,6 @@ dependencies {
     implementation "androidx.core:core:$androidxCoreVersion"
     implementation "androidx.activity:activity:$androidxActivityVersion"
     implementation "androidx.fragment:fragment:$androidxFragmentVersion"
-    
     // Google Mobile Ads (AdMob)
     implementation 'com.google.android.gms:play-services-ads:23.0.0'
 }
