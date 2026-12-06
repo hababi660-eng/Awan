@@ -10,7 +10,12 @@ import {
   CommanderPowerType,
   CommanderPowerConfig,
 } from '../types/game';
-import { FACTIONS, WEATHER_CONFIGS, SPECIALIZATION_CONFIGS, ELEVATION_CONFIGS } from '../game/constants';
+import {
+  FACTIONS,
+  WEATHER_CONFIGS,
+  SPECIALIZATION_CONFIGS,
+  ELEVATION_CONFIGS,
+} from '../game/constants';
 import { CameraViewMode } from '../game/threeRenderer';
 import { ActivePowerUpTimers } from './GameCanvas';
 import {
@@ -44,6 +49,7 @@ import {
   X,
   ChevronRight,
   Wallet,
+  Home,
 } from 'lucide-react';
 
 interface HUDProps {
@@ -79,6 +85,8 @@ interface HUDProps {
   onUpgrade: () => void;
   onSelectAll: () => void;
   onDeselectAll?: () => void;
+  onGoHome?: () => void;
+  onBack?: () => void;
 }
 
 export const HUD: React.FC<HUDProps> = ({
@@ -114,11 +122,13 @@ export const HUD: React.FC<HUDProps> = ({
   onUpgrade,
   onSelectAll,
   onDeselectAll,
+  onGoHome,
+  onBack,
 }) => {
   const factionCounts: Record<string, { units: number; towers: number }> = {};
   let totalUnits = 0;
 
-  towers.forEach(t => {
+  towers.forEach((t) => {
     if (!factionCounts[t.owner]) {
       factionCounts[t.owner] = { units: 0, towers: 0 };
     }
@@ -127,10 +137,12 @@ export const HUD: React.FC<HUDProps> = ({
     totalUnits += Math.floor(t.units);
   });
 
-  const playerTowers = towers.filter(t => t.owner === 'player');
-  const selectedTowers = towers.filter(t => t.selected);
+  const playerTowers = towers.filter((t) => t.owner === 'player');
+  const selectedTowers = towers.filter((t) => t.selected);
   const selectedSingleTower = selectedTowers.length === 1 ? selectedTowers[0] : null;
-  const canUpgradeAny = playerTowers.some(t => t.level < 4 && !t.isUpgrading && t.units >= t.upgradeCost);
+  const canUpgradeAny = playerTowers.some(
+    (t) => t.level < 4 && !t.isUpgrading && t.units >= t.upgradeCost
+  );
 
   const formattedTime = (secs: number) => {
     const s = Math.max(0, secs);
@@ -143,17 +155,18 @@ export const HUD: React.FC<HUDProps> = ({
   const isStar2Valid = stats.timeElapsed <= level.targetTimeSeconds * 1.5;
 
   const profile = progress.profile;
-  const hasLinkedId =
+  const hasLinkedId = Boolean(
     profile?.connectedProviders &&
-    (profile.connectedProviders.google ||
-      profile.connectedProviders.apple ||
-      profile.connectedProviders.facebook);
+      (profile.connectedProviders.google ||
+        profile.connectedProviders.apple ||
+        profile.connectedProviders.facebook)
+  );
 
-  const playerSupplyConnectedCount = playerTowers.filter(t => t.supplyConnected).length;
-  const isSupplySevered = playerTowers.length > 1 && playerSupplyConnectedCount < playerTowers.length;
+  const playerSupplyConnectedCount = playerTowers.filter((t) => t.supplyConnected).length;
+  const isSupplySevered =
+    playerTowers.length > 1 && playerSupplyConnectedCount < playerTowers.length;
   const weatherEffect = WEATHER_CONFIGS[currentWeather];
 
-  // Quick store power-up bar items
   const quickPowerUps: {
     type: PowerUpType;
     label: string;
@@ -163,13 +176,33 @@ export const HUD: React.FC<HUDProps> = ({
     color: string;
   }[] = [
     { type: 'reinforce', label: '+20 Troops', cost: 80, icon: Send, color: 'text-sky-400' },
-    { type: 'haste', label: 'Sonic Haste', cost: 100, icon: Zap, activeTimer: powerUpTimers.haste, color: 'text-cyan-400' },
-    { type: 'shield', label: 'Bastion Shield', cost: 100, icon: Shield, activeTimer: powerUpTimers.shield, color: 'text-emerald-400' },
+    {
+      type: 'haste',
+      label: 'Sonic Haste',
+      cost: 100,
+      icon: Zap,
+      activeTimer: powerUpTimers.haste,
+      color: 'text-cyan-400',
+    },
+    {
+      type: 'shield',
+      label: 'Bastion Shield',
+      cost: 100,
+      icon: Shield,
+      activeTimer: powerUpTimers.shield,
+      color: 'text-emerald-400',
+    },
     { type: 'airstrike', label: 'Airstrike', cost: 120, icon: Crosshair, color: 'text-rose-400' },
-    { type: 'freeze', label: 'Cryo EMP', cost: 140, icon: Snowflake, activeTimer: powerUpTimers.freeze, color: 'text-teal-300' },
+    {
+      type: 'freeze',
+      label: 'Cryo EMP',
+      cost: 140,
+      icon: Snowflake,
+      activeTimer: powerUpTimers.freeze,
+      color: 'text-teal-300',
+    },
   ];
 
-  // Commander Powers icons map
   const commanderPowerList = [
     { type: 'airstrike' as CommanderPowerType, power: commanderPowers.airstrike, icon: Crosshair },
     { type: 'emp' as CommanderPowerType, power: commanderPowers.emp, icon: Zap },
@@ -177,19 +210,29 @@ export const HUD: React.FC<HUDProps> = ({
     { type: 'rally' as CommanderPowerType, power: commanderPowers.rally, icon: Flag },
   ];
 
+  const handleHomeClick = () => {
+    if (typeof onGoHome === 'function') {
+      onGoHome();
+    } else if (typeof onBack === 'function') {
+      onBack();
+    } else {
+      window.location.reload();
+    }
+  };
+
   return (
-    <div className="pointer-events-none absolute inset-0 flex flex-col flex-wrap  justify-between p-1.5 sm:p-2.5 select-none overflow-hidden">
+    <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-1.5 sm:p-2.5 select-none overflow-hidden">
       {/* Top Tactical Command Strip */}
-      <div className="flex flex-row flex-wrap gap-1.3 max-w-full">
-        <div className="flex items-center justify-between gap-1 sm:gap-2 flex-wrap">
+      <div className="flex flex-col gap-1.5 max-w-full">
+        <div className="flex items-start justify-between gap-1 sm:gap-2 flex-wrap">
           {/* Mission Info Pill */}
           <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 rounded-xl bg-slate-900/90 px-2.5 py-1 sm:px-3 sm:py-1.5 backdrop-blur-md border border-slate-700/70 shadow-lg shrink-0">
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
-                <span className="font-heading text-base sm:text-lg font-bold uppercase tracking-wider text-cyan-400">
+                <span className="font-heading text-sm sm:text-lg font-bold uppercase tracking-wider text-cyan-400">
                   {level.name}
                 </span>
-                <span className="text-[9px] font-semibold px-1 py-0.2 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                <span className="text-[9px] font-semibold px-1 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
                   {level.difficulty.toUpperCase()}
                 </span>
               </div>
@@ -205,8 +248,12 @@ export const HUD: React.FC<HUDProps> = ({
                 {formattedTime(stats.timeElapsed)}
               </span>
               <div className="flex gap-0.5 ml-0.5">
-                <span className={`text-[11px] ${isStar3Valid ? 'text-amber-400' : 'text-slate-600'}`}>★</span>
-                <span className={`text-[11px] ${isStar2Valid ? 'text-amber-400' : 'text-slate-600'}`}>★</span>
+                <span className={`text-[11px] ${isStar3Valid ? 'text-amber-400' : 'text-slate-600'}`}>
+                  ★
+                </span>
+                <span className={`text-[11px] ${isStar2Valid ? 'text-amber-400' : 'text-slate-600'}`}>
+                  ★
+                </span>
                 <span className="text-[11px] text-amber-400">★</span>
               </div>
             </div>
@@ -278,12 +325,12 @@ export const HUD: React.FC<HUDProps> = ({
               <span className="hidden sm:inline">Shop</span>
             </button>
 
-            {/* 10% Revenue Share Wallet button */}
+            {/* Revenue Share Wallet button */}
             {onOpenWallet && (
               <button
                 onClick={onOpenWallet}
                 className="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/50 text-emerald-300 font-mono font-bold text-xs shadow-md transition-all active:scale-95"
-                title="Player 10% Revenue Share Wallet & Cash Balance"
+                title="Player Revenue Share Wallet & Cash Balance"
               >
                 <Wallet className="w-3.5 h-3.5 text-emerald-400" />
                 <span>${(progress.wallet?.availableBalanceUsd || 0).toFixed(2)}</span>
@@ -304,7 +351,7 @@ export const HUD: React.FC<HUDProps> = ({
               </div>
             </button>
 
-            {/* Clean Fullscreen Toggle Button */}
+            {/* Fullscreen Toggle Button */}
             <button
               onClick={onToggleFullscreen}
               className="flex items-center gap-1 p-1.5 sm:px-2 sm:py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition-all text-xs font-mono font-bold shadow-md active:scale-95"
@@ -315,7 +362,9 @@ export const HUD: React.FC<HUDProps> = ({
               ) : (
                 <Maximize2 className="w-3.5 h-3.5 text-cyan-400" />
               )}
-              <span className="hidden md:inline text-[10px] uppercase">{isFullscreen ? 'Window' : 'Full'}</span>
+              <span className="hidden md:inline text-[10px] uppercase">
+                {isFullscreen ? 'Window' : 'Full'}
+              </span>
             </button>
 
             {/* Option A / Option B Camera Zoom toggle */}
@@ -364,7 +413,11 @@ export const HUD: React.FC<HUDProps> = ({
             <button
               onClick={() => {
                 const nextMode =
-                  cameraMode === 'isometric' ? 'tactical' : cameraMode === 'tactical' ? 'cinematic' : 'isometric';
+                  cameraMode === 'isometric'
+                    ? 'tactical'
+                    : cameraMode === 'tactical'
+                    ? 'cinematic'
+                    : 'isometric';
                 setCameraMode(nextMode);
               }}
               className="p-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700/60 transition-all"
@@ -389,7 +442,11 @@ export const HUD: React.FC<HUDProps> = ({
               className="p-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700/60 transition-all"
               title={soundEnabled ? 'Mute' : 'Unmute'}
             >
-              {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-cyan-400" /> : <VolumeX className="w-3.5 h-3.5 text-slate-500" />}
+              {soundEnabled ? (
+                <Volume2 className="w-3.5 h-3.5 text-cyan-400" />
+              ) : (
+                <VolumeX className="w-3.5 h-3.5 text-slate-500" />
+              )}
             </button>
 
             {/* Pause button */}
@@ -400,23 +457,16 @@ export const HUD: React.FC<HUDProps> = ({
             >
               <Pause className="w-3.5 h-3.5 text-slate-300" />
             </button>
+
             {/* Home / Back button */}
             <button
-              onClick={() => {
-                  if (typeof onGoHome === 'function') {
-                        onGoHome();
-                            } else if (typeof onBack === 'function') {
-                                  onBack();
-                                      } else {
-                                            window.location.reload();
-                                                }
-                                                  }}
-                                                    className="p-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-white"
-                                                      title="Home"
-                                                      >
-                                                        Home
-                                                        </button>
-                                                        
+              onClick={handleHomeClick}
+              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700/60 transition-all text-xs font-bold"
+              title="Home"
+            >
+              <Home className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="hidden sm:inline text-[10px]">Home</span>
+            </button>
           </div>
         </div>
 
@@ -424,6 +474,7 @@ export const HUD: React.FC<HUDProps> = ({
         <div className="pointer-events-auto w-full max-w-xl mx-auto rounded-full h-2 bg-slate-950/80 p-0.5 border border-slate-700/50 flex overflow-hidden backdrop-blur-sm shadow-md">
           {Object.entries(factionCounts).map(([facKey, data]) => {
             const fac = FACTIONS[facKey as keyof typeof FACTIONS];
+            if (!fac) return null;
             const pct = totalUnits > 0 ? (data.units / totalUnits) * 100 : 0;
             if (pct <= 0) return null;
             return (
@@ -474,44 +525,49 @@ export const HUD: React.FC<HUDProps> = ({
         )}
       </div>
 
-      {/* DOCKED TACTICAL CONSOLE & BASE NODE INSPECTOR (Zero Middle Screen Overlap) */}
+      {/* DOCKED TACTICAL CONSOLE & BASE NODE INSPECTOR */}
       <div className="flex flex-col gap-1.5 mx-auto w-full max-w-2xl pointer-events-auto">
-        {/* BASE NODE MENU: Appears docked cleanly when any node is selected */}
         {selectedSingleTower && (
-          <div className="w-full p-2.5 rounded-2xl bg-slate-900/95 border border-cyan-400/80 shadow-2xl backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-2 animate-in fade-in slide-in-from-bottom-2">
-            {/* Left: Node Info & Stats */}
+          <div className="w-full p-2.5 rounded-2xl bg-slate-900/95 border border-cyan-400/80 shadow-2xl backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 w-full sm:w-auto">
               <div
-                style={{ backgroundColor: `${FACTIONS[selectedSingleTower.owner].primaryColor}22` }}
+                style={{
+                  backgroundColor: `${FACTIONS[selectedSingleTower.owner]?.primaryColor || '#38bdf8'}22`,
+                }}
                 className="w-10 h-10 rounded-xl border border-cyan-400/60 flex items-center justify-center text-lg shrink-0 shadow-sm"
               >
-                {FACTIONS[selectedSingleTower.owner].flagEmoji}
+                {FACTIONS[selectedSingleTower.owner]?.flagEmoji || '🏰'}
               </div>
 
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="font-heading text-lg font-bold uppercase text-white tracking-wide">
+                  <span className="font-heading text-base sm:text-lg font-bold uppercase text-white tracking-wide">
                     Node {selectedSingleTower.id}
                   </span>
                   <span
-                    style={{ color: FACTIONS[selectedSingleTower.owner].primaryColor }}
-                    className="text-[10px] font-mono font-bold uppercase px-1.5 py-0.2 rounded bg-slate-950 border border-slate-800"
+                    style={{ color: FACTIONS[selectedSingleTower.owner]?.primaryColor || '#e2e8f0' }}
+                    className="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800"
                   >
-                    {FACTIONS[selectedSingleTower.owner].name.split(' ')[0]}
+                    {FACTIONS[selectedSingleTower.owner]?.name?.split(' ')[0] || selectedSingleTower.owner}
                   </span>
                   <span className="text-[10px] font-mono text-amber-300 font-bold">
                     Lvl {selectedSingleTower.level} ★
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2 text-[10px] font-mono text-slate-300 mt-0.5">
+                <div className="flex items-center gap-2 text-[10px] font-mono text-slate-300 mt-0.5 flex-wrap">
                   <span>
-                    Troops: <strong className="text-white">{Math.floor(selectedSingleTower.units)}</strong>/{selectedSingleTower.maxUnits}
+                    Troops:{' '}
+                    <strong className="text-white">
+                      {Math.floor(selectedSingleTower.units)}
+                    </strong>
+                    /{selectedSingleTower.maxUnits}
                   </span>
                   <span className="text-slate-600">•</span>
                   <span>
                     {selectedSingleTower.specialization !== 'none'
-                      ? SPECIALIZATION_CONFIGS[selectedSingleTower.specialization]?.name || selectedSingleTower.specialization
+                      ? SPECIALIZATION_CONFIGS[selectedSingleTower.specialization]?.name ||
+                        selectedSingleTower.specialization
                       : selectedSingleTower.type.toUpperCase()}
                   </span>
                   {selectedSingleTower.elevation > 0 && (
@@ -527,9 +583,7 @@ export const HUD: React.FC<HUDProps> = ({
               </div>
             </div>
 
-            {/* Right: Actions (Specialize, Upgrade, Deselect) */}
             <div className="flex items-center gap-1.5 w-full sm:w-auto justify-end">
-              {/* Specialize Button (Available if player-owned) */}
               {selectedSingleTower.owner === 'player' && onOpenSpecialize && (
                 <button
                   onClick={() => onOpenSpecialize(selectedSingleTower)}
@@ -541,7 +595,6 @@ export const HUD: React.FC<HUDProps> = ({
                 </button>
               )}
 
-              {/* Node-specific Upgrade Button */}
               {selectedSingleTower.owner === 'player' && selectedSingleTower.level < 4 && (
                 <button
                   onClick={onUpgrade}
@@ -558,14 +611,15 @@ export const HUD: React.FC<HUDProps> = ({
                 </button>
               )}
 
-              {/* Close Node Inspector */}
-              <button
-                onClick={onDeselectAll}
-                className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
-                title="Deselect Node [Esc]"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              {onDeselectAll && (
+                <button
+                  onClick={onDeselectAll}
+                  className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+                  title="Deselect Node [Esc]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -576,11 +630,13 @@ export const HUD: React.FC<HUDProps> = ({
             POWERS:
           </span>
           <div className="flex items-center gap-1 sm:gap-1.5 flex-1 justify-around sm:justify-start">
-            {commanderPowerList.map(item => {
+            {commanderPowerList.map((item) => {
               const Icon = item.icon;
               const power = item.power;
               const isReady = power.ready;
-              const pctOnCooldown = !isReady ? (power.currentCooldown / power.maxCooldown) * 100 : 0;
+              const pctOnCooldown = !isReady
+                ? (power.currentCooldown / power.maxCooldown) * 100
+                : 0;
 
               return (
                 <button
@@ -601,7 +657,7 @@ export const HUD: React.FC<HUDProps> = ({
                   )}
                   <Icon className={`w-3.5 h-3.5 ${isReady ? 'text-cyan-400' : 'text-slate-600'}`} />
                   <span className="text-[10px] hidden md:inline">{power.name.split(' ')[0]}</span>
-                  <span className="font-mono text-[9px] px-1 py-0.2 rounded bg-slate-800 text-amber-400 border border-slate-700">
+                  <span className="font-mono text-[9px] px-1 py-0.5 rounded bg-slate-800 text-amber-400 border border-slate-700">
                     {isReady ? `[${power.key}]` : `${power.currentCooldown.toFixed(0)}s`}
                   </span>
                 </button>
@@ -613,7 +669,7 @@ export const HUD: React.FC<HUDProps> = ({
 
           {/* Quick Arsenal Power-Ups */}
           <div className="hidden sm:flex items-center gap-1 overflow-x-auto">
-            {quickPowerUps.slice(0, 3).map(p => {
+            {quickPowerUps.slice(0, 3).map((p) => {
               const Icon = p.icon;
               const owned = progress.powerUpInventory[p.type] || 0;
               const isActive = (p.activeTimer || 0) > 0;
@@ -643,7 +699,6 @@ export const HUD: React.FC<HUDProps> = ({
 
         {/* BOTTOM COMMAND CONSOLE: Troops % | All [A] | Upgrade All [U] */}
         <div className="w-full flex items-center justify-between gap-1.5 rounded-xl bg-slate-900/95 p-1.5 sm:p-2 backdrop-blur-md border border-slate-700/80 shadow-xl">
-          {/* Dispatch Percentage Pills */}
           <div className="flex items-center gap-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-0.5 hidden sm:inline">
               Troops:
@@ -667,7 +722,6 @@ export const HUD: React.FC<HUDProps> = ({
             })}
           </div>
 
-          {/* Action Commands */}
           <div className="flex items-center gap-1 sm:gap-1.5">
             <button
               onClick={onSelectAll}
@@ -690,7 +744,7 @@ export const HUD: React.FC<HUDProps> = ({
               <ArrowUpCircle className="w-3.5 h-3.5 text-emerald-300" />
               <span>Upgrade [U]</span>
               {selectedTowers.length > 1 && (
-                <span className="text-[9px] px-1 py-0.1 rounded bg-slate-950/40 text-emerald-200 font-mono">
+                <span className="text-[9px] px-1 py-0.5 rounded bg-slate-950/40 text-emerald-200 font-mono">
                   ({selectedTowers.length})
                 </span>
               )}
@@ -705,16 +759,16 @@ export const HUD: React.FC<HUDProps> = ({
             className="w-full h-7 px-2.5 rounded-lg bg-slate-950/90 border border-slate-800 flex items-center justify-between text-[10px] font-mono text-slate-400 hover:border-slate-700 cursor-pointer shadow-md transition-colors"
             title="Google AdMob Smart Banner - Click to earn +250 Free Gold"
           >
-            <div className="flex items-center gap-1.5">
-              <span className="px-1 py-0.2 rounded bg-blue-600/30 text-blue-400 font-bold text-[8px] border border-blue-500/40">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="px-1 py-0.5 rounded bg-blue-600/30 text-blue-400 font-bold text-[8px] border border-blue-500/40 shrink-0">
                 AdMob
               </span>
-              <span className="truncate max-w-[260px] sm:max-w-md text-slate-300 font-sans text-[10px]">
+              <span className="truncate text-slate-300 font-sans text-[10px]">
                 Dominate the 3D battlefield • Tap here to claim +250 Free Gold via Rewarded Video
               </span>
             </div>
 
-            <div className="flex items-center gap-1 text-cyan-400 font-bold shrink-0 text-[10px]">
+            <div className="flex items-center gap-1 text-cyan-400 font-bold shrink-0 text-[10px] ml-2">
               <Tv className="w-3 h-3" />
               <span className="hidden sm:inline">Earn Reward</span>
               <ChevronRight className="w-3 h-3 text-slate-500" />
