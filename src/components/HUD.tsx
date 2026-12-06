@@ -250,7 +250,8 @@ export const HUD: React.FC<HUDProps> = ({
   }, [onBack, onGoHome, onPause]);
 
   return (
-    <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-1.5 sm:p-2.5 select-none overflow-hidden">
+    <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-1.5 sm:p-2.5 select-none overflow-hidden w-full h-full">
+    <div className="pointer-events-none absolute inset-0 flex flex-col flex-wrap justify-between p-1.5 sm:p-2.5 select-none overflow-hidden">
       {/* Top Tactical Command Strip */}
       <div className="flex flex-col gap-1.5 w-full max-w-full min-w-0">
         <div className="flex items-start justify-between gap-1 sm:gap-2 flex-wrap w-full min-w-0">
