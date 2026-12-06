@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   LevelConfig,
   DispatchPercent,
@@ -220,29 +220,60 @@ export const HUD: React.FC<HUDProps> = ({
     }
   };
 
+  useEffect(() => {
+    try {
+      window.history.pushState({ gameHudGuard: true }, '', window.location.href);
+    } catch {
+      // Ignore history pushState errors in restricted environments
+    }
+
+    const handlePopState = () => {
+      try {
+        window.history.pushState({ gameHudGuard: true }, '', window.location.href);
+      } catch {
+        // Ignore
+      }
+
+      if (typeof onBack === 'function') {
+        onBack();
+      } else if (typeof onGoHome === 'function') {
+        onGoHome();
+      } else {
+        onPause();
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [onBack, onGoHome, onPause]);
+
   return (
-    <div className="pointer-events-none absolute inset-0 flex flex-col flex-wrap justify-between p-1.5 sm:p-2.5 select-none overflow-hidden">
+    <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-1.5 sm:p-2.5 select-none overflow-hidden w-full h-full">
       {/* Top Tactical Command Strip */}
-      <div className="flex flex-col gap-1.5 max-w-full">
-        <div className="flex items-start justify-between gap-1 sm:gap-2 flex-wrap w-full">
+      <div className="flex flex-col gap-1.5 w-full max-w-full min-w-0">
+        <div className="flex items-start justify-between gap-1 sm:gap-2 flex-wrap w-full min-w-0">
           {/* Mission Info Pill */}
-          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 rounded-xl bg-slate-900/90 px-2.5 py-1 sm:px-3 sm:py-1.5 backdrop-blur-md border border-slate-700/70 shadow-lg shrink-0">
-            <div className="flex flex-col">
+          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 rounded-xl bg-slate-900/90 px-2.5 py-1 sm:px-3 sm:py-1.5 backdrop-blur-md border border-slate-700/70 shadow-lg shrink-0 max-w-full">
+            <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-heading text-sm sm:text-lg font-bold uppercase tracking-wider text-cyan-400">
+                <span className="font-heading text-xs sm:text-lg font-bold uppercase tracking-wider text-cyan-400 truncate">
                   {level.name}
                 </span>
-                <span className="text-[9px] font-semibold px-1 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                <span className="text-[9px] font-semibold px-1 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
                   {level.difficulty.toUpperCase()}
                 </span>
               </div>
-              <span className="text-[9px] text-slate-400 hidden md:inline">{level.subtitle}</span>
+              <span className="text-[9px] text-slate-400 hidden md:inline truncate">
+                {level.subtitle}
+              </span>
             </div>
 
             <div className="h-5 w-px bg-slate-700/80 mx-0.5 hidden sm:block" />
 
             {/* 3-Star Goal Timer */}
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
               <Clock className="w-3.5 h-3.5 text-amber-400" />
               <span className="text-xs font-mono font-bold text-slate-100">
                 {formattedTime(stats.timeElapsed)}
@@ -284,7 +315,7 @@ export const HUD: React.FC<HUDProps> = ({
           </div>
 
           {/* Right Action Icons */}
-          <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 flex-wrap shrink-0">
+          <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 flex-wrap max-w-full">
             {/* Live Gold Counter */}
             <button
               onClick={onOpenShop}
@@ -526,7 +557,7 @@ export const HUD: React.FC<HUDProps> = ({
       </div>
 
       {/* DOCKED TACTICAL CONSOLE & BASE NODE INSPECTOR */}
-      <div className="flex flex-col gap-1.5 mx-auto w-full max-w-2xl pointer-events-auto">
+      <div className="flex flex-col gap-1.5 mx-auto w-full max-w-2xl min-w-0 pointer-events-auto">
         {selectedSingleTower && (
           <div className="w-full p-2.5 rounded-2xl bg-slate-900/95 border border-cyan-400/80 shadow-2xl backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 w-full sm:w-auto">
@@ -626,10 +657,10 @@ export const HUD: React.FC<HUDProps> = ({
 
         {/* COMMANDER POWERS BAR (Q, W, E, R) */}
         <div className="w-full flex items-center justify-between gap-1 p-1.5 rounded-xl bg-slate-950/90 border border-slate-700/80 shadow-lg backdrop-blur-md overflow-x-auto">
-          <span className="text-[9px] font-mono font-bold text-cyan-400 uppercase tracking-wider hidden sm:inline px-1">
+          <span className="text-[9px] font-mono font-bold text-cyan-400 uppercase tracking-wider hidden sm:inline px-1 shrink-0">
             POWERS:
           </span>
-          <div className="flex items-center gap-1 sm:gap-1.5 flex-1 justify-around sm:justify-start">
+          <div className="flex items-center gap-1 sm:gap-1.5 flex-1 justify-around sm:justify-start shrink-0">
             {commanderPowerList.map((item) => {
               const Icon = item.icon;
               const power = item.power;
@@ -642,7 +673,7 @@ export const HUD: React.FC<HUDProps> = ({
                 <button
                   key={item.type}
                   onClick={() => onUseCommanderPower(item.type)}
-                  className={`relative flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg border text-xs font-bold transition-all active:scale-95 ${
+                  className={`relative flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg border text-xs font-bold transition-all active:scale-95 shrink-0 ${
                     isReady
                       ? 'bg-slate-900 hover:bg-slate-800 text-white border-slate-600 shadow-sm hover:border-cyan-400'
                       : 'bg-slate-950 text-slate-500 border-slate-800 opacity-60'
@@ -665,10 +696,10 @@ export const HUD: React.FC<HUDProps> = ({
             })}
           </div>
 
-          <div className="h-4 w-px bg-slate-800 mx-1 hidden sm:block" />
+          <div className="h-4 w-px bg-slate-800 mx-1 hidden sm:block shrink-0" />
 
           {/* Quick Arsenal Power-Ups */}
-          <div className="hidden sm:flex items-center gap-1 overflow-x-auto">
+          <div className="hidden sm:flex items-center gap-1 shrink-0">
             {quickPowerUps.slice(0, 3).map((p) => {
               const Icon = p.icon;
               const owned = progress.powerUpInventory[p.type] || 0;
@@ -677,7 +708,7 @@ export const HUD: React.FC<HUDProps> = ({
                 <button
                   key={p.type}
                   onClick={() => onUsePowerUp(p.type)}
-                  className={`flex items-center gap-1 px-1.5 py-1 rounded-lg text-[10px] font-bold border transition-all active:scale-95 ${
+                  className={`flex items-center gap-1 px-1.5 py-1 rounded-lg text-[10px] font-bold border transition-all active:scale-95 shrink-0 ${
                     isActive
                       ? 'bg-cyan-500 text-slate-950 border-cyan-300 font-extrabold animate-pulse'
                       : owned > 0
@@ -698,8 +729,8 @@ export const HUD: React.FC<HUDProps> = ({
         </div>
 
         {/* BOTTOM COMMAND CONSOLE: Troops % | All [A] | Upgrade All [U] */}
-        <div className="w-full flex items-center justify-between gap-1.5 rounded-xl bg-slate-900/95 p-1.5 sm:p-2 backdrop-blur-md border border-slate-700/80 shadow-xl">
-          <div className="flex items-center gap-1">
+        <div className="w-full flex items-center justify-between gap-1 sm:gap-1.5 rounded-xl bg-slate-900/95 p-1.5 sm:p-2 backdrop-blur-md border border-slate-700/80 shadow-xl overflow-x-auto">
+          <div className="flex items-center gap-1 shrink-0">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-0.5 hidden sm:inline">
               Troops:
             </span>
@@ -709,7 +740,7 @@ export const HUD: React.FC<HUDProps> = ({
                 <button
                   key={pct}
                   onClick={() => setDispatchPercent(pct)}
-                  className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
+                  className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all shrink-0 ${
                     isSelected
                       ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/30 font-extrabold'
                       : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
@@ -722,10 +753,10 @@ export const HUD: React.FC<HUDProps> = ({
             })}
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               onClick={onSelectAll}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-all active:scale-95"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-all active:scale-95 shrink-0"
               title="Select All Friendly Towers [A]"
             >
               <CheckSquare className="w-3.5 h-3.5 text-cyan-400" />
@@ -734,7 +765,7 @@ export const HUD: React.FC<HUDProps> = ({
 
             <button
               onClick={onUpgrade}
-              className={`flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold transition-all active:scale-95 ${
+              className={`flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold transition-all active:scale-95 shrink-0 ${
                 canUpgradeAny
                   ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md shadow-emerald-500/30 animate-pulse'
                   : 'bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700 hover:text-slate-200'
