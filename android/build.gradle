@@ -1,6 +1,6 @@
 buildscript {
         apply from: 'variables.gradle'
-            repositories {
+            repositories { 
                     google()
                             mavenCentral()
                                 }
