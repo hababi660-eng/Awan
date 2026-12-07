@@ -22,7 +22,7 @@ buildscript {
                                                                                         if (termuxAapt2.exists()) {
                                                                                                 project.ext['android.aapt2.override'] = termuxAapt2.absolutePath
                                                                                                     }
-                                                                                                    }
+                                                                                                    
 
                                                                                                     subprojects {
                                                                                                         afterEvaluate { project ->
