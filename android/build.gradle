@@ -1,46 +1,46 @@
 buildscript {
-        apply from: 'variables.gradle'
-            repositories { 
-                    google()
-                            mavenCentral()
-                                }
-                                    dependencies {
-                                            classpath 'com.android.tools.build:gradle:8.7.2'
-                                                    classpath 'com.google.gms:google-services:4.4.2'
-                                                        }
-                                                        
+    apply from: 'variables.gradle'
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.7.2'
+        classpath 'com.google.gms:google-services:4.4.2'
+    }
+}
 
-                                                        apply from: "variables.gradle"
+apply from: "variables.gradle"
 
-                                                        allprojects {
-                                                            repositories {
-                                                                    google()
-                                                                            mavenCentral()
-                                                                                }
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
 
-                                                                                    def termuxAapt2 = new File("/data/data/com.termux/files/usr/bin/aapt2")
-                                                                                        if (termuxAapt2.exists()) {
-                                                                                                project.ext['android.aapt2.override'] = termuxAapt2.absolutePath
-                                                                                                    }
-                                                                                                    
+    def termuxAapt2 = new File("/data/data/com.termux/files/usr/bin/aapt2")
+    if (termuxAapt2.exists()) {
+        project.ext['android.aapt2.override'] = termuxAapt2.absolutePath
+    }
+}
 
-                                                                                                    subprojects {
-                                                                                                        afterEvaluate { project ->
-                                                                                                                if (project.hasProperty('android')) {
-                                                                                                                            project.android {
-                                                                                                                                            compileSdkVersion 35
-                                                                                                                                                            buildToolsVersion "35.0.0"
+subprojects {
+    afterEvaluate { project ->
+        if (project.hasProperty('android')) {
+            project.android {
+                compileSdkVersion 35
+                buildToolsVersion "35.0.0"
 
-                                                                                                                                                                            compileOptions {
-                                                                                                                                                                                                sourceCompatibility JavaVersion.VERSION_17
-                                                                                                                                                                                                                    targetCompatibility JavaVersion.VERSION_17
-                                                                                                                                                                                                                                    }
-                                                                                                                                                                                                                                                }
-                                                                                                                                                                                                                                                        }
+                compileOptions {
+                    sourceCompatibility JavaVersion.VERSION_17
+                    targetCompatibility JavaVersion.VERSION_17
+                }
+            }
+        }
 
-                                                                                                                                                                                                                                                                project.tasks.withType(JavaCompile).configureEach {
-                                                                                                                                                                                                                                                                            options.fork = false
-                                                                                                                                                                                                                                                                                        options.encoding = 'UTF-8'
-                                                                                                                                                                                                                                                                                                }
-                                                                                                                                                                                                                                                                                                    }
-                                                                                                                                                                                                                                                                                        
+        project.tasks.withType(JavaCompile).configureEach {
+            options.fork = false
+            options.encoding = 'UTF-8'
+        }
+    }
+}
