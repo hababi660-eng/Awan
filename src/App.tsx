@@ -90,6 +90,9 @@ const DEFAULT_PROGRESS: PlayerProgress = {
     vanguardTraining: 0,
     automatedAssembly: 0,
     targetingCores: 0,
+
+  const [progress, setProgress] = useState<PlayerProgress>(() => {
+    try {
     warTreasury: 0,
   },
   adMobConfig: DEFAULT_ADMOB_CONFIG,
@@ -100,9 +103,17 @@ const DEFAULT_PROGRESS: PlayerProgress = {
   activityLogs: [],
 };
 
-export default function App() {
-  const [progress, setProgress] = useState<PlayerProgress>(() => {
-    try {
+export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okkhan200@gmail.com'];
+  const activeUserEmail = progress.profile?.connectedProviders?.google?.email || progress.profile?.connectedProviders?.apple?.email || '';
+  const isAdminUser = Boolean(activeUserEmail) && ADMIN_EMAILS.includes(activeUserEmail.toLowerCase());
+  const currentAdminUser = {
+    id: progress.profile?.id || 'usr_guest',
+      email: activeUserEmail || undefined,
+        role: (isAdminUser ? 'admin' : 'user') as 'admin' | 'user'
+        };
+        
+
+        
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
@@ -1303,21 +1314,14 @@ export default function App() {
 
       {/* 21. Master Administrative Control Console Modal */}
       ​{isAdminOpen && currentProfile?.role === 'admin' && (
-        <AdminPanelModal
-          adminConfig={progress.adminConfig || DEFAULT_ADMIN_CONFIG}
-         adMobConfig={currentProfile?.role === 'admin' ? progress.adMobConfig : DEFAULT_ADMOB_CONFIG}
-          payoutRequests={progress.wallet?.payoutRequests || []}
-          supportTickets={progress.supportTickets || []}
-          activityLogs={progress.activityLogs || []}
-          onUpdateAdminConfig={handleUpdateAdminConfig}
-          onUpdateAdMobConfig={newAdMob => {
-            setProgress(prev => ({ ...prev, adMobConfig: newAdMob }));
-          }}
-          onUpdatePayoutStatus={handleUpdatePayoutStatus}
-          onUpdateTicketStatus={handleUpdateTicketStatus}
-          onClose={() => setIsAdminOpen(false)}
-        />
-      )}
-    </div>
-  );
-}
+       <AdminPanelModal
+         isOpen={isAdminOpen}
+           onClose={() => setIsAdminOpen(false)}
+             currentUser={currentAdminUser}
+               progress={progress}
+                 onUpdateProgress={(newProg) => setProgress(newProg)}
+                   onUpdateAdMobConfig={(newAdMob) => setProgress((prev) => ({ ...prev, adMobConfig: newAdMob }))}
+                     onUpdatePayoutStatus={handleUpdatePayoutStatus}
+                       onUpdateTicketStatus={handleUpdateTicketStatus}
+                       />
+                       >
