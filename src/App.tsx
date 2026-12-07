@@ -1342,8 +1342,11 @@ export default function App() {
       )}
 
       {/* 21. Master Administrative Control Console Modal */}
-      {isAdminOpen && currentAdminUser.role === 'admin' && (
-        <AdminPanelModal
+      {isAdminOpen && currentAdminUser?.role === 'admin' && (
+          <AdminPanelModal
+              
+              
+  
           isOpen={isAdminOpen}
           onClose={() => setIsAdminOpen(false)}
           currentUser={currentAdminUser}
