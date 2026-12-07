@@ -20,7 +20,14 @@ import {
 } from 'lucide-react';
 import { soundManager } from '../audio/soundManager';
 
+interface User {
+  id: string;
+  email?: string;
+  role: 'admin' | 'user' | 'guest';
+}
+
 interface AdminPanelModalProps {
+  user: User | null;
   adminConfig: AdminAppConfig;
   adMobConfig: AdMobConfig;
   payoutRequests: PayoutRequest[];
@@ -34,6 +41,7 @@ interface AdminPanelModalProps {
 }
 
 export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
+  user,
   adminConfig,
   adMobConfig,
   payoutRequests,
@@ -247,47 +255,51 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
           </div>
         )}
 
-        {/* PIN Security Gate */}
-        {isAuthenticated && user?.role === 'admin' && (
+        {/* Authorization & Security Check */}
+        {!isAuthenticated || user?.role !== 'admin' ? (
           <div className="py-12 px-4 flex flex-col items-center justify-center text-center max-w-sm mx-auto">
             <div className="w-16 h-16 rounded-2xl bg-amber-950/80 border border-amber-500/50 flex items-center justify-center text-amber-400 mb-4 shadow-lg shadow-amber-500/20">
               <Lock className="w-8 h-8" />
             </div>
 
             <h3 className="font-heading text-2xl font-bold text-white uppercase">
-              RESTRICTED ADMIN ACCESS
+              {user?.role !== 'admin' ? 'ACCESS DENIED' : 'RESTRICTED ADMIN ACCESS'}
             </h3>
             <p className="text-xs text-slate-400 mt-1 mb-4 leading-relaxed">
-              Enter master administrator PIN to modify support channels, social links, monetization keys, and approve player cash withdrawals.
+              {user?.role !== 'admin'
+                ? 'You do not have administrative privileges to view this console.'
+                : 'Enter master administrator PIN to modify support channels, social links, monetization keys, and approve player cash withdrawals.'}
             </p>
 
-            <form onSubmit={handlePinSubmit} className="w-full flex flex-col gap-2.5">
-              <input
-                type="password"
-                maxLength={8}
-                value={pinInput}
-                onChange={e => setPinInput(e.target.value)}
-                placeholder="Enter PIN (Default: 6600)"
-                className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-center font-mono text-lg tracking-widest focus:outline-none focus:border-amber-400"
-                autoFocus
-              />
+            {user?.role === 'admin' && (
+              <form onSubmit={handlePinSubmit} className="w-full flex flex-col gap-2.5">
+                <input
+                  type="password"
+                  maxLength={8}
+                  value={pinInput}
+                  onChange={e => setPinInput(e.target.value)}
+                  placeholder="Enter PIN (Default: 6600)"
+                  className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-center font-mono text-lg tracking-widest focus:outline-none focus:border-amber-400"
+                  autoFocus
+                />
 
-              {pinError && (
-                <div className="text-xs text-rose-400 font-bold flex items-center justify-center gap-1">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  <span>{pinError}</span>
-                </div>
-              )}
+                {pinError && (
+                  <div className="text-xs text-rose-400 font-bold flex items-center justify-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5" />
+                    <span>{pinError}</span>
+                  </div>
+                )}
 
-              <button
-                type="submit"
-                className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase font-heading tracking-wider shadow-md transition-all active:scale-95 mt-1"
-              >
-                Authenticate & Open Panel
-              </button>
-            </form>
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase font-heading tracking-wider shadow-md transition-all active:scale-95 mt-1"
+                >
+                  Authenticate & Open Panel
+                </button>
+              </form>
+            )}
           </div>
-        )  (
+        ) : (
           /* Authenticated Administrative Workspace */
           <div className="flex flex-col gap-3.5 flex-1 overflow-hidden">
             {/* Quick Metrics Strip */}
@@ -506,7 +518,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
                   {payoutRequests.length === 0 ? (
                     <div className="p-8 rounded-xl bg-slate-950/60 border border-slate-800 text-center text-slate-500 text-xs">
-                      No withdrawal requests submitted yet. Eligible players with balances $\ge \$25.00$ will appear here.
+                      No withdrawal requests submitted yet. Eligible players with balances &ge; $25.00 will appear here.
                     </div>
                   ) : (
                     <div className="flex flex-col gap-2">
@@ -658,7 +670,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             From: <strong className="text-slate-200">{ticket.playerName}</strong> ({ticket.playerEmail}) • Player ID: {ticket.playerId}
                           </span>
 
-                          <p className="text-slate-300 text-xs bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/80 mt-1 leading-relaxed">
+                          <p className="text-slate-300 text-xs bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/80 mt-1 leading-relaxed">
                             {ticket.message}
                           </p>
 
@@ -833,7 +845,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   </span>
 
                   {activityLogs.length === 0 ? (
-                    <div className="p-6 rounded-xl bg-slate-950/60 border border-slate-800 text-center text-slate-500 text-xs">
+                    <div className="p-6 rounded-xl bg-slate-950/66800 text-center text-slate-500 text-xs">
                       No security alerts or activity events recorded yet.
                     </div>
                   ) : (
