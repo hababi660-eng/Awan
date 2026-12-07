@@ -1,27 +1,51 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+
 import { GameCanvas, ActivePowerUpTimers } from './components/GameCanvas';
+
 import { HUD } from './components/HUD';
+
 import { StartScreen } from './components/StartScreen';
+
 import { PauseModal } from './components/PauseModal';
+
 import { GameOverModal } from './components/GameOverModal';
+
 import { LevelSelectModal } from './components/LevelSelectModal';
+
 import { SkirmishModal } from './components/SkirmishModal';
+
 import { TutorialModal } from './components/TutorialModal';
+
 import { LeaderboardModal } from './components/LeaderboardModal';
+
 import { ProfileModal } from './components/ProfileModal';
+
 import { ShopModal } from './components/ShopModal';
+
 import { AILevelGeneratorModal } from './components/AILevelGeneratorModal';
+
 import { PracticeModeModal } from './components/PracticeModeModal';
+
 import { ReplayModal } from './components/ReplayModal';
+
 import { AdMobModal } from './components/AdMobModal';
+
 import { TowerSpecializationModal } from './components/TowerSpecializationModal';
+
 import { FirebaseAuthModal } from './components/FirebaseAuthModal';
+
 import { PlayerWalletModal } from './components/PlayerWalletModal';
+
 import { AdOverlayModal } from './components/AdOverlayModal';
+
 import { RewardedInterstitialPrompt } from './components/RewardedInterstitialPrompt';
+
 import { ContactSupportModal } from './components/ContactSupportModal';
+
 import { AdminPanelModal } from './components/AdminPanelModal';
+
 import { CAMPAIGN_LEVELS, generateSkirmishLevel, SkirmishOptions } from './game/levels';
+
 import {
   LevelConfig,
   GameScreen,
@@ -45,15 +69,24 @@ import {
   ActivityLogEntry,
   PayoutRequest,
 } from './types/game';
+
 import { CameraViewMode } from './game/threeRenderer';
+
 import { COMMANDER_POWERS, DEFAULT_ADMOB_CONFIG } from './game/constants';
+
 import { DEFAULT_ADMIN_CONFIG, getStoredAdminConfig, saveStoredAdminConfig } from './config/adminConfig';
+
 import { createDefaultWallet } from './config/admobConfig';
+
 import { adMobService, AdDisplayRequest } from './services/adMobService';
+
 import { notificationService } from './services/notificationService';
+
 import { soundManager } from './audio/soundManager';
 
 const STORAGE_KEY = 'tower_war_progress_v2';
+
+const ADMIN_EMAILS = ['hababi660@gmail.com', 'okkhan200@gmail.com', 'okkhan022@gmail.com'];
 
 const DEFAULT_PROFILE: UserProfile = {
   id: 'usr_guest',
@@ -90,9 +123,6 @@ const DEFAULT_PROGRESS: PlayerProgress = {
     vanguardTraining: 0,
     automatedAssembly: 0,
     targetingCores: 0,
-
-  const [progress, setProgress] = useState<PlayerProgress>(() => {
-    try {
     warTreasury: 0,
   },
   adMobConfig: DEFAULT_ADMOB_CONFIG,
@@ -103,17 +133,9 @@ const DEFAULT_PROGRESS: PlayerProgress = {
   activityLogs: [],
 };
 
-export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okkhan200@gmail.com'];
-  const activeUserEmail = progress.profile?.connectedProviders?.google?.email || progress.profile?.connectedProviders?.apple?.email || '';
-  const isAdminUser = Boolean(activeUserEmail) && ADMIN_EMAILS.includes(activeUserEmail.toLowerCase());
-  const currentAdminUser = {
-    id: progress.profile?.id || 'usr_guest',
-      email: activeUserEmail || undefined,
-        role: (isAdminUser ? 'admin' : 'user') as 'admin' | 'user'
-        };
-        
-
-        
+export default function App() {
+  const [progress, setProgress] = useState<PlayerProgress>(() => {
+    try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
@@ -174,6 +196,20 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     return DEFAULT_PROGRESS;
   });
 
+  const activeUserEmail =
+    progress.profile?.connectedProviders?.google?.email ||
+    progress.profile?.connectedProviders?.apple?.email ||
+    '';
+
+  const isAdminUser =
+    Boolean(activeUserEmail) && ADMIN_EMAILS.includes(activeUserEmail.trim().toLowerCase());
+
+  const currentAdminUser = {
+    id: progress.profile?.id || 'usr_guest',
+    email: activeUserEmail || undefined,
+    role: (isAdminUser ? 'admin' : 'user') as 'admin' | 'user',
+  };
+
   const [screen, setScreen] = useState<GameScreen>('start');
   const [currentLevelIndex, setCurrentLevelIndex] = useState<number>(0);
   const [customLevel, setCustomLevel] = useState<LevelConfig | null>(null);
@@ -218,10 +254,8 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
   const handleToggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
     }
   }, []);
 
@@ -288,7 +322,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
 
   const activeLevel: LevelConfig = customLevel || CAMPAIGN_LEVELS[currentLevelIndex] || CAMPAIGN_LEVELS[0];
 
-  // Start campaign
   const handleStartCampaign = () => {
     setCustomLevel(null);
     setCurrentLevelIndex(Math.min(progress.unlockedLevel - 1, CAMPAIGN_LEVELS.length - 1));
@@ -300,7 +333,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     soundManager.playClick();
   };
 
-  // Launch specific campaign mission
   const handleSelectLevel = (idx: number) => {
     setCustomLevel(null);
     setCurrentLevelIndex(idx);
@@ -312,7 +344,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     soundManager.playClick();
   };
 
-  // Launch custom skirmish
   const handleLaunchSkirmish = (options: SkirmishOptions) => {
     const generated = generateSkirmishLevel(options);
     setCustomLevel(generated);
@@ -324,7 +355,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     soundManager.playClick();
   };
 
-  // Launch AI Assisted Level
   const handleLaunchAILevel = (level: LevelConfig) => {
     setCustomLevel(level);
     setIsAILevelGenOpen(false);
@@ -336,7 +366,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     soundManager.playClick();
   };
 
-  // Instant Restart
   const handleRestart = useCallback(() => {
     setGameOverResult(null);
     setMilestoneBonusClaimed(false);
@@ -346,7 +375,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     soundManager.playClick();
   }, []);
 
-  // Advance to next mission (shows interstitial respecting cooldown)
   const handleNextLevel = () => {
     adMobService.showInterstitialAd(progress, setProgress);
     setMilestoneBonusClaimed(false);
@@ -364,7 +392,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     }
   };
 
-  // Handle Game Over (Victory or Defeat) + Record Replay
   const handleGameOver = useCallback(
     (result: 'victory' | 'defeat', finalStats: GameStats) => {
       setGameOverResult(result);
@@ -443,7 +470,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     [activeLevel, customLevel]
   );
 
-  // Stats Throttled Update from engine
   const handleStatsUpdate = useCallback(
     (stats: GameStats, towerList: Tower[], timers?: ActivePowerUpTimers) => {
       if (!gameOverResult) {
@@ -457,7 +483,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     [gameOverResult]
   );
 
-  // Profile update
   const handleUpdateProfile = (updatedProfile: UserProfile) => {
     setProgress(prev => ({
       ...prev,
@@ -465,7 +490,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     }));
   };
 
-  // Economy & Shop actions
   const handleBuyPowerUp = useCallback((type: PowerUpType, cost: number) => {
     let success = false;
     setProgress(prev => {
@@ -523,7 +547,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     });
   }, []);
 
-  // Commander Powers Trigger
   const handleUseCommanderPower = useCallback(
     (type: CommanderPowerType) => {
       const power = commanderPowers[type];
@@ -629,9 +652,8 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
       clearTimeout(appOpenTimer);
       window.removeEventListener('admob_app_open_eligible', handleAppOpenResume);
     };
-  }, [screen]);
+  }, [screen, progress]);
 
-  // Handle Testing all 6 AdMob Formats from SDK Lab
   const handleTestAdFormat = useCallback(
     (format: AdFormat) => {
       if (format === 'app_open') {
@@ -649,7 +671,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     [progress]
   );
 
-  // Update Player Wallet
   const handleUpdateWallet = useCallback((updatedWallet: PlayerWallet) => {
     setProgress(prev => ({
       ...prev,
@@ -657,7 +678,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     }));
   }, []);
 
-  // AdMob Rewards Claim
   const handleAdMobReward = (amount: number, type: 'gold' | 'life') => {
     if (type === 'gold') {
       setProgress(prev => ({ ...prev, gold: prev.gold + amount }));
@@ -666,7 +686,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     }
   };
 
-  // Zoom handlers
   const handleToggleZoom = useCallback(() => {
     if (zoomTriggerRef.current) {
       zoomTriggerRef.current('toggle');
@@ -685,17 +704,13 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
     }
   }, []);
 
-  // --- AUTOMATED NOTIFICATIONS & WITHDRAWAL MANAGEMENT ($25 MINIMUM) ---
   const handleSubmitPayoutRequest = useCallback(
     (request: PayoutRequest) => {
-      // 1. Send automatic confirmation email to the player (processed within 7 days)
       if (request.playerEmail) {
         notificationService.sendPlayerWithdrawalConfirmation(request, request.playerEmail);
       }
-      // 2. Send automatic admin notification to hababi660@gmail.com
       notificationService.notifyAdminNewWithdrawal(request, progress.adminConfig || DEFAULT_ADMIN_CONFIG);
 
-      // 3. Record in Admin Activity Log
       const logEntry: ActivityLogEntry = {
         id: `act_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
         type: 'withdrawal',
@@ -717,10 +732,8 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
 
   const handleSubmitSupportTicket = useCallback(
     (ticket: SupportTicket) => {
-      // 1. Notify admin at hababi660@gmail.com
       notificationService.notifyAdminNewSupportTicket(ticket, progress.adminConfig || DEFAULT_ADMIN_CONFIG);
 
-      // 2. Record in Admin Activity Log
       const logEntry: ActivityLogEntry = {
         id: `act_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
         type: 'support_ticket',
@@ -749,7 +762,6 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
         if (!targetReq) return prev;
 
         let refundAmount = 0;
-        // If rejected, refund the locked balance back to player's available balance!
         if (status === 'rejected' && targetReq.status !== 'rejected') {
           refundAmount = targetReq.amountUsd;
         }
@@ -815,7 +827,14 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
 
       if (e.code === 'Space') {
         e.preventDefault();
-        if (screen === 'playing' && !gameOverResult && !isShopOpen && !isProfileOpen && !isPracticeOpen && !isAdminOpen) {
+        if (
+          screen === 'playing' &&
+          !gameOverResult &&
+          !isShopOpen &&
+          !isProfileOpen &&
+          !isPracticeOpen &&
+          !isAdminOpen
+        ) {
           setIsPaused(prev => !prev);
           soundManager.playClick();
         }
@@ -859,7 +878,9 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
       } else if (e.key === 'a' || e.key === 'A') {
         if (selectAllFnRef.current) selectAllFnRef.current();
       } else if (e.key === 'c' || e.key === 'C') {
-        setCameraMode(prev => (prev === 'isometric' ? 'tactical' : prev === 'tactical' ? 'cinematic' : 'isometric'));
+        setCameraMode(prev =>
+          prev === 'isometric' ? 'tactical' : prev === 'tactical' ? 'cinematic' : 'isometric'
+        );
         soundManager.playClick();
       } else if (e.key === 'z' || e.key === 'Z') {
         handleToggleZoom();
@@ -1154,7 +1175,11 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
       {isWalletOpen && (
         <PlayerWalletModal
           wallet={progress.wallet || createDefaultWallet(progress.profile?.id)}
-          playerEmail={progress.profile?.connectedProviders?.google?.email || progress.profile?.connectedProviders?.apple?.email || ''}
+          playerEmail={
+            progress.profile?.connectedProviders?.google?.email ||
+            progress.profile?.connectedProviders?.apple?.email ||
+            ''
+          }
           onUpdateWallet={handleUpdateWallet}
           onSubmitPayout={handleSubmitPayoutRequest}
           onClose={() => setIsWalletOpen(false)}
@@ -1189,23 +1214,27 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
       {/* 12. Practice Mode / Tactical Sandbox Modal */}
       {isPracticeOpen && (
         <PracticeModeModal
-          towers={towers.length > 0 ? towers : activeLevel.towers.map(t => ({
-            ...t,
-            radius: 30,
-            units: t.initialUnits,
-            maxUnits: 60,
-            level: t.level || 1,
-            spawnRate: 1.5,
-            defenseMultiplier: 1.0,
-            upgradeCost: 20,
-            isUpgrading: false,
-            upgradeProgress: 0,
-            elevation: (t.elevation || 0) as ElevationLevel,
-            supplyConnected: true,
-            supplyBoost: 1.0,
-            producedUnitClass: 'infantry' as UnitClass,
-            specialization: (t.specialization || 'none') as TowerSpecialization,
-          }))}
+          towers={
+            towers.length > 0
+              ? towers
+              : activeLevel.towers.map(t => ({
+                  ...t,
+                  radius: 30,
+                  units: t.initialUnits,
+                  maxUnits: 60,
+                  level: t.level || 1,
+                  spawnRate: 1.5,
+                  defenseMultiplier: 1.0,
+                  upgradeCost: 20,
+                  isUpgrading: false,
+                  upgradeProgress: 0,
+                  elevation: (t.elevation || 0) as ElevationLevel,
+                  supplyConnected: true,
+                  supplyBoost: 1.0,
+                  producedUnitClass: 'infantry' as UnitClass,
+                  specialization: (t.specialization || 'none') as TowerSpecialization,
+                }))
+          }
           currentWeather={currentWeather}
           onSetTowerOwner={(tId, owner) => {
             setTowers(prev => prev.map(t => (t.id === tId ? { ...t, owner } : t)));
@@ -1313,15 +1342,27 @@ export default function App() {const ADMIN_EMAILS = ['hababi660@gmail.com', 'okk
       )}
 
       {/* 21. Master Administrative Control Console Modal */}
-      ​{isAdminOpen && currentProfile?.role === 'admin' && (
-       <AdminPanelModal
-         isOpen={isAdminOpen}
-           onClose={() => setIsAdminOpen(false)}
-             currentUser={currentAdminUser}
-               progress={progress}
-                 onUpdateProgress={(newProg) => setProgress(newProg)}
-                   onUpdateAdMobConfig={(newAdMob) => setProgress((prev) => ({ ...prev, adMobConfig: newAdMob }))}
-                     onUpdatePayoutStatus={handleUpdatePayoutStatus}
-                       onUpdateTicketStatus={handleUpdateTicketStatus}
-                       />
-                       >
+      {isAdminOpen && currentAdminUser.role === 'admin' && (
+        <AdminPanelModal
+          isOpen={isAdminOpen}
+          onClose={() => setIsAdminOpen(false)}
+          currentUser={currentAdminUser}
+          progress={progress}
+          onUpdateProgress={newProg => setProgress(newProg)}
+          payoutRequests={[]}
+supportTickets={[]}
+activityLogs={[]}
+onUpdatePayout={() => {}}
+adminConfig={{} as any}
+adMobConfig={{} as any}
+
+
+          onUpdateAdminConfig={handleUpdateAdminConfig}
+          onUpdateAdMobConfig={newAdMob => setProgress(prev => ({ ...prev, adMobConfig: newAdMob }))}
+          onUpdatePayoutStatus={handleUpdatePayoutStatus}
+          onUpdateTicketStatus={handleUpdateTicketStatus}
+        />
+      )}
+    </div>
+  );
+}

@@ -27,7 +27,14 @@ interface User {
 }
 
 interface AdminPanelModalProps {
-  user: User | null;
+  user?: User | null;
+    isOpen: boolean;
+      progress: any;
+      onUpdateProgress: (newProg: any) => void
+      onUpdatePayout: any;
+        
+        currentUser: User | null;
+
   adminConfig: AdminAppConfig;
   adMobConfig: AdMobConfig;
   payoutRequests: PayoutRequest[];
