@@ -25,6 +25,7 @@ import {
 
 interface StartScreenProps {
   progress: PlayerProgress;
+  isAdmin?: boolean;
   onStartCampaign: () => void;
   onOpenLevelSelect: () => void;
   onOpenSkirmish: () => void;
@@ -47,6 +48,7 @@ interface StartScreenProps {
 
 export const StartScreen: React.FC<StartScreenProps> = ({
   progress,
+  isAdmin = false,
   onStartCampaign,
   onOpenLevelSelect,
   onOpenSkirmish,
@@ -90,7 +92,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          {/* AdMob Free Gold Button */}
+          {/* AdMob Free Gold Button (Visible to Everyone) */}
           <button
             onClick={onOpenAdMob}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-500/50 text-emerald-300 font-bold text-xs shadow-md transition-all active:scale-95"
@@ -260,13 +262,16 @@ export const StartScreen: React.FC<StartScreenProps> = ({
             <span>Hall of Fame</span>
           </button>
 
-          <button
-            onClick={onOpenFirebaseAuth || onOpenProfile}
-            className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-500/50 text-xs font-bold text-cyan-300 transition-all shadow-sm"
-          >
-            <Lock className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Firebase Login</span>
-          </button>
+          {/* Firebase Login Button - ONLY FOR ADMIN */}
+          {isAdmin && (
+            <button
+              onClick={onOpenFirebaseAuth || onOpenProfile}
+              className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-500/50 text-xs font-bold text-cyan-300 transition-all shadow-sm"
+            >
+              <Lock className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Firebase Login</span>
+            </button>
+          )}
 
           <button
             onClick={onOpenProfile}
@@ -286,7 +291,8 @@ export const StartScreen: React.FC<StartScreenProps> = ({
             </button>
           )}
 
-          {onOpenAdmin && (
+          {/* Master Admin Console Button - ONLY FOR ADMIN */}
+          {isAdmin && onOpenAdmin && (
             <button
               onClick={onOpenAdmin}
               className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-500 hover:text-amber-400 border border-slate-800 transition-colors"

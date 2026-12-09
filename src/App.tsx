@@ -958,7 +958,8 @@ export default function App() {
     <div className="relative w-screen h-screen overflow-hidden bg-[#090d16] font-sans text-slate-100 select-none">
       {/* 1. Start Screen */}
       {screen === 'start' && (
-        <StartScreen
+        <StartScreen isAdmin={currentAdminUser?.role === 'admin'}
+        
           progress={progress}
           onStartCampaign={handleStartCampaign}
           onOpenLevelSelect={() => setScreen('levelSelect')}
