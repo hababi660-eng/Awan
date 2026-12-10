@@ -201,9 +201,7 @@ export default function App() {
     progress.profile?.connectedProviders?.apple?.email ||
     '';
 
-  const isAdminUser =
-    Boolean(activeUserEmail) && ADMIN_EMAILS.includes(activeUserEmail.trim().toLowerCase());
-
+  const isAdminUser = activeUserEmail.trim() !== '' && ADMIN_EMAILS.includes(activeUserEmail.trim().toLowerCase());
   const currentAdminUser = {
     id: progress.profile?.id || 'usr_guest',
     email: activeUserEmail || undefined,
