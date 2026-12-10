@@ -86,7 +86,8 @@ import { soundManager } from './audio/soundManager';
 
 const STORAGE_KEY = 'tower_war_progress_v2';
 
-const ADMIN_EMAILS = ['hababi660@gmail.com', 'okkhan200@gmail.com', 'okkhan022@gmail.com'];
+const ADMIN_EMAILS: string[] = [];
+
 
 const DEFAULT_PROFILE: UserProfile = {
   id: 'usr_guest',
