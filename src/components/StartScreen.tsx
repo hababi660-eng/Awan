@@ -70,11 +70,12 @@ export const StartScreen: React.FC<StartScreenProps> = ({
 }) => {
   const totalStars = Object.values(progress.levelStars).reduce((sum, s) => sum + s, 0);
   const profile = progress.profile;
-  const hasLinkedId =
+  const hasLinkedId = Boolean(
     profile?.connectedProviders &&
-    (profile.connectedProviders.google ||
-      profile.connectedProviders.apple ||
-      profile.connectedProviders.facebook);
+      (profile.connectedProviders.google ||
+        profile.connectedProviders.apple ||
+        profile.connectedProviders.facebook)
+  );
 
   return (
     <div className="relative flex h-full w-full flex-col items-center justify-between overflow-y-auto px-4 py-5 sm:py-8 text-slate-100 tactical-grid">
@@ -166,7 +167,11 @@ export const StartScreen: React.FC<StartScreenProps> = ({
             onClick={toggleSound}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-slate-300 transition-all"
           >
-            {progress.soundEnabled ? <Volume2 className="w-4 h-4 text-cyan-400" /> : <VolumeX className="w-4 h-4 text-slate-500" />}
+            {progress.soundEnabled ? (
+              <Volume2 className="w-4 h-4 text-cyan-400" />
+            ) : (
+              <VolumeX className="w-4 h-4 text-slate-500" />
+            )}
             <span className="hidden sm:inline">{progress.soundEnabled ? 'ON' : 'MUTED'}</span>
           </button>
         </div>
@@ -262,8 +267,8 @@ export const StartScreen: React.FC<StartScreenProps> = ({
             <span>Hall of Fame</span>
           </button>
 
-          {/* Firebase Login Button - ONLY FOR ADMIN */}
-          {isAdmin && (
+          {/* Firebase Login Button - ONLY FOR LOGGED IN ADMIN */}
+          {isAdmin && hasLinkedId && (
             <button
               onClick={onOpenFirebaseAuth || onOpenProfile}
               className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-500/50 text-xs font-bold text-cyan-300 transition-all shadow-sm"
@@ -291,8 +296,8 @@ export const StartScreen: React.FC<StartScreenProps> = ({
             </button>
           )}
 
-          {/* Master Admin Console Button - ONLY FOR ADMIN */}
-          {isAdmin && onOpenAdmin && (
+          {/* Master Admin Console Button - ONLY FOR LOGGED IN ADMIN */}
+          {isAdmin && hasLinkedId && onOpenAdmin && (
             <button
               onClick={onOpenAdmin}
               className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-500 hover:text-amber-400 border border-slate-800 transition-colors"
